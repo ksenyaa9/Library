@@ -1,0 +1,600 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="2.0" xmlns:edmx="http://schemas.microsoft.com/ado/2008/10/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="Хранилище Gerasimova_BDlibrariesModel" Provider="System.Data.SqlClient" ProviderManifestToken="2008" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/02/edm/ssdl">
+        <EntityType Name="Authors">
+          <Key>
+            <PropertyRef Name="id_author" />
+          </Key>
+          <Property Name="id_author" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="first_name" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="last_name" Type="nvarchar" MaxLength="255" />
+          <Property Name="patronymic" Type="nvarchar" MaxLength="255" />
+          <Property Name="birth" Type="date" />
+        </EntityType>
+        <EntityType Name="BookAuthors">
+          <Key>
+            <PropertyRef Name="book_id" />
+            <PropertyRef Name="author_id" />
+          </Key>
+          <Property Name="book_id" Type="int" Nullable="false" />
+          <Property Name="author_id" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="BookLoans">
+          <Key>
+            <PropertyRef Name="id_bookloans" />
+          </Key>
+          <Property Name="id_bookloans" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="reader_id" Type="int" Nullable="false" />
+          <Property Name="book_id" Type="int" Nullable="false" />
+          <Property Name="issue_date" Type="date" Nullable="false" />
+          <Property Name="period_days" Type="int" Nullable="false" />
+          <Property Name="issue_type" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="has_deposit" Type="bit" Nullable="false" />
+          <Property Name="copies_taken" Type="int" Nullable="false" />
+          <Property Name="return_date" Type="date" StoreGeneratedPattern="Computed" />
+        </EntityType>
+        <EntityType Name="Categories">
+          <Key>
+            <PropertyRef Name="id_category" />
+          </Key>
+          <Property Name="id_category" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="category_name" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Libraries">
+          <Key>
+            <PropertyRef Name="id_libraries" />
+          </Key>
+          <Property Name="id_libraries" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="name" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="address" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="city" Type="nvarchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Literature">
+          <Key>
+            <PropertyRef Name="id_literature" />
+          </Key>
+          <Property Name="id_literature" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="title" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="category" Type="int" Nullable="false" />
+          <Property Name="publisher" Type="int" Nullable="false" />
+          <Property Name="publish_year" Type="int" Nullable="false" />
+          <Property Name="pages" Type="int" Nullable="false" />
+          <Property Name="hall_id" Type="int" Nullable="false" />
+          <Property Name="count_copies" Type="int" Nullable="false" />
+          <Property Name="image" Type="nvarchar(max)" />
+        </EntityType>
+        <EntityType Name="Publishers">
+          <Key>
+            <PropertyRef Name="id_publisher" />
+          </Key>
+          <Property Name="id_publisher" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="publisher_name" Type="nvarchar(max)" Nullable="false" />
+          <Property Name="city" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="address" Type="nvarchar" MaxLength="200" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Readers">
+          <Key>
+            <PropertyRef Name="id_readers" />
+          </Key>
+          <Property Name="id_readers" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="last_name" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="first_name" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="patronymic" Type="varchar" MaxLength="100" />
+          <Property Name="reader_category" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="workplace" Type="varchar" MaxLength="255" />
+          <Property Name="age" Type="date" Nullable="false" />
+          <Property Name="reg_date" Type="date" Nullable="false" />
+        </EntityType>
+        <EntityType Name="ReadingRooms">
+          <Key>
+            <PropertyRef Name="id_readrooms" />
+          </Key>
+          <Property Name="id_readrooms" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="hall_name" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="library_id" Type="int" Nullable="false" />
+          <Property Name="book_count" Type="int" Nullable="false" />
+          <Property Name="seats_count" Type="int" Nullable="false" />
+          <Property Name="working_hours" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="floor" Type="int" Nullable="false" />
+          <Property Name="staff_count" Type="int" Nullable="false" />
+        </EntityType>
+        <Association Name="FK_BookAuthors_Authors">
+          <End Role="Authors" Type="Self.Authors" Multiplicity="1" />
+          <End Role="BookAuthors" Type="Self.BookAuthors" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Authors">
+              <PropertyRef Name="id_author" />
+            </Principal>
+            <Dependent Role="BookAuthors">
+              <PropertyRef Name="author_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_BookAuthors_Literature">
+          <End Role="Literature" Type="Self.Literature" Multiplicity="1" />
+          <End Role="BookAuthors" Type="Self.BookAuthors" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Literature">
+              <PropertyRef Name="id_literature" />
+            </Principal>
+            <Dependent Role="BookAuthors">
+              <PropertyRef Name="book_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_BookLoans_Literature">
+          <End Role="Literature" Type="Self.Literature" Multiplicity="1" />
+          <End Role="BookLoans" Type="Self.BookLoans" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Literature">
+              <PropertyRef Name="id_literature" />
+            </Principal>
+            <Dependent Role="BookLoans">
+              <PropertyRef Name="book_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_BookLoans_Readers">
+          <End Role="Readers" Type="Self.Readers" Multiplicity="1" />
+          <End Role="BookLoans" Type="Self.BookLoans" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Readers">
+              <PropertyRef Name="id_readers" />
+            </Principal>
+            <Dependent Role="BookLoans">
+              <PropertyRef Name="reader_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_Categories">
+          <End Role="Categories" Type="Self.Categories" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Categories">
+              <PropertyRef Name="id_category" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="category" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_Publishers">
+          <End Role="Publishers" Type="Self.Publishers" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Publishers">
+              <PropertyRef Name="id_publisher" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="publisher" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_ReadingRooms">
+          <End Role="ReadingRooms" Type="Self.ReadingRooms" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReadingRooms">
+              <PropertyRef Name="id_readrooms" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="hall_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ReadingRooms_Libraries">
+          <End Role="Libraries" Type="Self.Libraries" Multiplicity="1" />
+          <End Role="ReadingRooms" Type="Self.ReadingRooms" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Libraries">
+              <PropertyRef Name="id_libraries" />
+            </Principal>
+            <Dependent Role="ReadingRooms">
+              <PropertyRef Name="library_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="Хранилище Gerasimova_BDlibrariesModelContainer">
+          <EntitySet Name="Authors" EntityType="Self.Authors" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="BookAuthors" EntityType="Self.BookAuthors" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="BookLoans" EntityType="Self.BookLoans" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Categories" EntityType="Self.Categories" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Libraries" EntityType="Self.Libraries" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Literature" EntityType="Self.Literature" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Publishers" EntityType="Self.Publishers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Readers" EntityType="Self.Readers" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ReadingRooms" EntityType="Self.ReadingRooms" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_BookAuthors_Authors" Association="Self.FK_BookAuthors_Authors">
+            <End Role="Authors" EntitySet="Authors" />
+            <End Role="BookAuthors" EntitySet="BookAuthors" />
+          </AssociationSet>
+          <AssociationSet Name="FK_BookAuthors_Literature" Association="Self.FK_BookAuthors_Literature">
+            <End Role="Literature" EntitySet="Literature" />
+            <End Role="BookAuthors" EntitySet="BookAuthors" />
+          </AssociationSet>
+          <AssociationSet Name="FK_BookLoans_Literature" Association="Self.FK_BookLoans_Literature">
+            <End Role="Literature" EntitySet="Literature" />
+            <End Role="BookLoans" EntitySet="BookLoans" />
+          </AssociationSet>
+          <AssociationSet Name="FK_BookLoans_Readers" Association="Self.FK_BookLoans_Readers">
+            <End Role="Readers" EntitySet="Readers" />
+            <End Role="BookLoans" EntitySet="BookLoans" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_Categories" Association="Self.FK_Literature_Categories">
+            <End Role="Categories" EntitySet="Categories" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_Publishers" Association="Self.FK_Literature_Publishers">
+            <End Role="Publishers" EntitySet="Publishers" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_ReadingRooms" Association="Self.FK_Literature_ReadingRooms">
+            <End Role="ReadingRooms" EntitySet="ReadingRooms" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ReadingRooms_Libraries" Association="Self.FK_ReadingRooms_Libraries">
+            <End Role="Libraries" EntitySet="Libraries" />
+            <End Role="ReadingRooms" EntitySet="ReadingRooms" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="Gerasimova_BDlibrariesModel" Alias="Self" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2008/09/edm">
+        <EntityType Name="Authors">
+          <Key>
+            <PropertyRef Name="id_author" />
+          </Key>
+          <Property Name="id_author" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="first_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="last_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="patronymic" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="birth" Type="DateTime" Precision="0" />
+          <NavigationProperty Name="Literature" Relationship="Self.BookAuthors" FromRole="Authors" ToRole="Literature" />
+        </EntityType>
+        <EntityType Name="BookLoans">
+          <Key>
+            <PropertyRef Name="id_bookloans" />
+          </Key>
+          <Property Name="id_bookloans" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="reader_id" Type="Int32" Nullable="false" />
+          <Property Name="book_id" Type="Int32" Nullable="false" />
+          <Property Name="issue_date" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="period_days" Type="Int32" Nullable="false" />
+          <Property Name="issue_type" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="has_deposit" Type="Boolean" Nullable="false" />
+          <Property Name="copies_taken" Type="Int32" Nullable="false" />
+          <Property Name="return_date" Type="DateTime" annotation:StoreGeneratedPattern="Computed" Precision="0" />
+          <NavigationProperty Name="Literature" Relationship="Self.FK_BookLoans_Literature" FromRole="BookLoans" ToRole="Literature" />
+          <NavigationProperty Name="Readers" Relationship="Self.FK_BookLoans_Readers" FromRole="BookLoans" ToRole="Readers" />
+        </EntityType>
+        <EntityType Name="Categories">
+          <Key>
+            <PropertyRef Name="id_category" />
+          </Key>
+          <Property Name="id_category" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="category_name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="Literature" Relationship="Self.FK_Literature_Categories" FromRole="Categories" ToRole="Literature" />
+        </EntityType>
+        <EntityType Name="Libraries">
+          <Key>
+            <PropertyRef Name="id_libraries" />
+          </Key>
+          <Property Name="id_libraries" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="address" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="city" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="ReadingRooms" Relationship="Self.FK_ReadingRooms_Libraries" FromRole="Libraries" ToRole="ReadingRooms" />
+        </EntityType>
+        <EntityType Name="Literature">
+          <Key>
+            <PropertyRef Name="id_literature" />
+          </Key>
+          <Property Name="id_literature" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="title" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="category" Type="Int32" Nullable="false" />
+          <Property Name="publisher" Type="Int32" Nullable="false" />
+          <Property Name="publish_year" Type="Int32" Nullable="false" />
+          <Property Name="pages" Type="Int32" Nullable="false" />
+          <Property Name="hall_id" Type="Int32" Nullable="false" />
+          <Property Name="count_copies" Type="Int32" Nullable="false" />
+          <Property Name="image" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="BookLoans" Relationship="Self.FK_BookLoans_Literature" FromRole="Literature" ToRole="BookLoans" />
+          <NavigationProperty Name="Categories" Relationship="Self.FK_Literature_Categories" FromRole="Literature" ToRole="Categories" />
+          <NavigationProperty Name="Publishers" Relationship="Self.FK_Literature_Publishers" FromRole="Literature" ToRole="Publishers" />
+          <NavigationProperty Name="ReadingRooms" Relationship="Self.FK_Literature_ReadingRooms" FromRole="Literature" ToRole="ReadingRooms" />
+          <NavigationProperty Name="Authors" Relationship="Self.BookAuthors" FromRole="Literature" ToRole="Authors" />
+        </EntityType>
+        <EntityType Name="Publishers">
+          <Key>
+            <PropertyRef Name="id_publisher" />
+          </Key>
+          <Property Name="id_publisher" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="publisher_name" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="city" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="address" Type="String" MaxLength="200" FixedLength="false" Unicode="true" Nullable="false" />
+          <NavigationProperty Name="Literature" Relationship="Self.FK_Literature_Publishers" FromRole="Publishers" ToRole="Literature" />
+        </EntityType>
+        <EntityType Name="Readers">
+          <Key>
+            <PropertyRef Name="id_readers" />
+          </Key>
+          <Property Name="id_readers" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="last_name" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="first_name" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="patronymic" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="reader_category" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="workplace" Type="String" MaxLength="255" FixedLength="false" Unicode="false" />
+          <Property Name="age" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="reg_date" Type="DateTime" Nullable="false" Precision="0" />
+          <NavigationProperty Name="BookLoans" Relationship="Self.FK_BookLoans_Readers" FromRole="Readers" ToRole="BookLoans" />
+        </EntityType>
+        <EntityType Name="ReadingRooms">
+          <Key>
+            <PropertyRef Name="id_readrooms" />
+          </Key>
+          <Property Name="id_readrooms" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="hall_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="library_id" Type="Int32" Nullable="false" />
+          <Property Name="book_count" Type="Int32" Nullable="false" />
+          <Property Name="seats_count" Type="Int32" Nullable="false" />
+          <Property Name="working_hours" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="floor" Type="Int32" Nullable="false" />
+          <Property Name="staff_count" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Libraries" Relationship="Self.FK_ReadingRooms_Libraries" FromRole="ReadingRooms" ToRole="Libraries" />
+          <NavigationProperty Name="Literature" Relationship="Self.FK_Literature_ReadingRooms" FromRole="ReadingRooms" ToRole="Literature" />
+        </EntityType>
+        <Association Name="FK_BookLoans_Literature">
+          <End Role="Literature" Type="Self.Literature" Multiplicity="1" />
+          <End Role="BookLoans" Type="Self.BookLoans" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Literature">
+              <PropertyRef Name="id_literature" />
+            </Principal>
+            <Dependent Role="BookLoans">
+              <PropertyRef Name="book_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_BookLoans_Readers">
+          <End Role="Readers" Type="Self.Readers" Multiplicity="1" />
+          <End Role="BookLoans" Type="Self.BookLoans" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Readers">
+              <PropertyRef Name="id_readers" />
+            </Principal>
+            <Dependent Role="BookLoans">
+              <PropertyRef Name="reader_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_Categories">
+          <End Role="Categories" Type="Self.Categories" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Categories">
+              <PropertyRef Name="id_category" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="category" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_ReadingRooms_Libraries">
+          <End Role="Libraries" Type="Self.Libraries" Multiplicity="1" />
+          <End Role="ReadingRooms" Type="Self.ReadingRooms" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Libraries">
+              <PropertyRef Name="id_libraries" />
+            </Principal>
+            <Dependent Role="ReadingRooms">
+              <PropertyRef Name="library_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_Publishers">
+          <End Role="Publishers" Type="Self.Publishers" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Publishers">
+              <PropertyRef Name="id_publisher" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="publisher" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Literature_ReadingRooms">
+          <End Role="ReadingRooms" Type="Self.ReadingRooms" Multiplicity="1" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ReadingRooms">
+              <PropertyRef Name="id_readrooms" />
+            </Principal>
+            <Dependent Role="Literature">
+              <PropertyRef Name="hall_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="BookAuthors">
+          <End Role="Authors" Type="Self.Authors" Multiplicity="*" />
+          <End Role="Literature" Type="Self.Literature" Multiplicity="*" />
+        </Association>
+        <EntityContainer Name="Gerasimova_BDlibrariesEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Authors" EntityType="Self.Authors" />
+          <EntitySet Name="BookLoans" EntityType="Self.BookLoans" />
+          <EntitySet Name="Categories" EntityType="Self.Categories" />
+          <EntitySet Name="Libraries" EntityType="Self.Libraries" />
+          <EntitySet Name="Literature" EntityType="Self.Literature" />
+          <EntitySet Name="Publishers" EntityType="Self.Publishers" />
+          <EntitySet Name="Readers" EntityType="Self.Readers" />
+          <EntitySet Name="ReadingRooms" EntityType="Self.ReadingRooms" />
+          <AssociationSet Name="FK_BookLoans_Literature" Association="Self.FK_BookLoans_Literature">
+            <End Role="Literature" EntitySet="Literature" />
+            <End Role="BookLoans" EntitySet="BookLoans" />
+          </AssociationSet>
+          <AssociationSet Name="FK_BookLoans_Readers" Association="Self.FK_BookLoans_Readers">
+            <End Role="Readers" EntitySet="Readers" />
+            <End Role="BookLoans" EntitySet="BookLoans" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_Categories" Association="Self.FK_Literature_Categories">
+            <End Role="Categories" EntitySet="Categories" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="FK_ReadingRooms_Libraries" Association="Self.FK_ReadingRooms_Libraries">
+            <End Role="Libraries" EntitySet="Libraries" />
+            <End Role="ReadingRooms" EntitySet="ReadingRooms" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_Publishers" Association="Self.FK_Literature_Publishers">
+            <End Role="Publishers" EntitySet="Publishers" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Literature_ReadingRooms" Association="Self.FK_Literature_ReadingRooms">
+            <End Role="ReadingRooms" EntitySet="ReadingRooms" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+          <AssociationSet Name="BookAuthors" Association="Self.BookAuthors">
+            <End Role="Authors" EntitySet="Authors" />
+            <End Role="Literature" EntitySet="Literature" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2008/09/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="Хранилище Gerasimova_BDlibrariesModelContainer" CdmEntityContainer="Gerasimova_BDlibrariesEntities">
+          <EntitySetMapping Name="Authors">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Authors">
+              <MappingFragment StoreEntitySet="Authors">
+                <ScalarProperty Name="id_author" ColumnName="id_author" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="last_name" ColumnName="last_name" />
+                <ScalarProperty Name="patronymic" ColumnName="patronymic" />
+                <ScalarProperty Name="birth" ColumnName="birth" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="BookLoans">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.BookLoans">
+              <MappingFragment StoreEntitySet="BookLoans">
+                <ScalarProperty Name="id_bookloans" ColumnName="id_bookloans" />
+                <ScalarProperty Name="reader_id" ColumnName="reader_id" />
+                <ScalarProperty Name="book_id" ColumnName="book_id" />
+                <ScalarProperty Name="issue_date" ColumnName="issue_date" />
+                <ScalarProperty Name="period_days" ColumnName="period_days" />
+                <ScalarProperty Name="issue_type" ColumnName="issue_type" />
+                <ScalarProperty Name="has_deposit" ColumnName="has_deposit" />
+                <ScalarProperty Name="copies_taken" ColumnName="copies_taken" />
+                <ScalarProperty Name="return_date" ColumnName="return_date" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Categories">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Categories">
+              <MappingFragment StoreEntitySet="Categories">
+                <ScalarProperty Name="id_category" ColumnName="id_category" />
+                <ScalarProperty Name="category_name" ColumnName="category_name" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Libraries">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Libraries">
+              <MappingFragment StoreEntitySet="Libraries">
+                <ScalarProperty Name="id_libraries" ColumnName="id_libraries" />
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="address" ColumnName="address" />
+                <ScalarProperty Name="city" ColumnName="city" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Literature">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Literature">
+              <MappingFragment StoreEntitySet="Literature">
+                <ScalarProperty Name="id_literature" ColumnName="id_literature" />
+                <ScalarProperty Name="title" ColumnName="title" />
+                <ScalarProperty Name="category" ColumnName="category" />
+                <ScalarProperty Name="publisher" ColumnName="publisher" />
+                <ScalarProperty Name="publish_year" ColumnName="publish_year" />
+                <ScalarProperty Name="pages" ColumnName="pages" />
+                <ScalarProperty Name="hall_id" ColumnName="hall_id" />
+                <ScalarProperty Name="count_copies" ColumnName="count_copies" />
+                <ScalarProperty Name="image" ColumnName="image" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Publishers">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Publishers">
+              <MappingFragment StoreEntitySet="Publishers">
+                <ScalarProperty Name="id_publisher" ColumnName="id_publisher" />
+                <ScalarProperty Name="publisher_name" ColumnName="publisher_name" />
+                <ScalarProperty Name="city" ColumnName="city" />
+                <ScalarProperty Name="address" ColumnName="address" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Readers">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.Readers">
+              <MappingFragment StoreEntitySet="Readers">
+                <ScalarProperty Name="id_readers" ColumnName="id_readers" />
+                <ScalarProperty Name="last_name" ColumnName="last_name" />
+                <ScalarProperty Name="first_name" ColumnName="first_name" />
+                <ScalarProperty Name="patronymic" ColumnName="patronymic" />
+                <ScalarProperty Name="reader_category" ColumnName="reader_category" />
+                <ScalarProperty Name="workplace" ColumnName="workplace" />
+                <ScalarProperty Name="age" ColumnName="age" />
+                <ScalarProperty Name="reg_date" ColumnName="reg_date" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ReadingRooms">
+            <EntityTypeMapping TypeName="Gerasimova_BDlibrariesModel.ReadingRooms">
+              <MappingFragment StoreEntitySet="ReadingRooms">
+                <ScalarProperty Name="id_readrooms" ColumnName="id_readrooms" />
+                <ScalarProperty Name="hall_name" ColumnName="hall_name" />
+                <ScalarProperty Name="library_id" ColumnName="library_id" />
+                <ScalarProperty Name="book_count" ColumnName="book_count" />
+                <ScalarProperty Name="seats_count" ColumnName="seats_count" />
+                <ScalarProperty Name="working_hours" ColumnName="working_hours" />
+                <ScalarProperty Name="floor" ColumnName="floor" />
+                <ScalarProperty Name="staff_count" ColumnName="staff_count" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="BookAuthors" TypeName="Gerasimova_BDlibrariesModel.BookAuthors" StoreEntitySet="BookAuthors">
+            <EndProperty Name="Authors">
+              <ScalarProperty Name="id_author" ColumnName="author_id" />
+            </EndProperty>
+            <EndProperty Name="Literature">
+              <ScalarProperty Name="id_literature" ColumnName="book_id" />
+            </EndProperty>
+          </AssociationSetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2008/10/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="true" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Нет" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
