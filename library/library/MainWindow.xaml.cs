@@ -1,23 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace library
 {
-    /// <summary>
-    /// Логика взаимодействия для MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
         public MainWindow()
@@ -25,24 +11,34 @@ namespace library
             InitializeComponent();
             MainFrame.Navigate(new BookPage());
             Manager.MainFrame = MainFrame;
+            UpdateBackButtonVisibility();
         }
 
         private void BtnBack_Click(object sender, RoutedEventArgs e)
         {
-            Manager.MainFrame.GoBack();
+            if (MainFrame.CanGoBack)
+            {
+                MainFrame.GoBack();
+            }
         }
 
         private void MainFrame_ContentRendered(object sender, EventArgs e)
         {
-            if (MainFrame.CanGoBack)
+            UpdateBackButtonVisibility();
+        }
+
+        // ИЗМЕНИТЕ НА PUBLIC вместо private
+        public void UpdateBackButtonVisibility()
+        {
+            // Показываем кнопку "Back" только если это НЕ главная страница (BookPage)
+            if (MainFrame.Content is BookPage)
             {
-                BtnBack.Visibility = Visibility.Visible;
+                BtnBack.Visibility = Visibility.Collapsed;
             }
             else
             {
-                BtnBack.Visibility = Visibility.Hidden;
+                BtnBack.Visibility = MainFrame.CanGoBack ? Visibility.Visible : Visibility.Collapsed;
             }
-
         }
     }
 }

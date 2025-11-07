@@ -5,16 +5,17 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:library"
         mc:Ignorable="d"
-        Title="Gerasimova_Library" Height="450" Width="800" FontFamily="TT Interphases Pro" Icon="/image/library.ico">
+        Title="Gerasimova_Library" Height="450" Width="800" FontFamily="Courier New Cyr"  Icon="/image/library.ico">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="75"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="30"/>
         </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#c3efde"/>
         <Image Source="/image/library.png" HorizontalAlignment="Left"></Image>
         <TextBlock Text="Книги" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"></TextBlock>
         <Frame Grid.Row="1" Name="MainFrame" ContentRendered="MainFrame_ContentRendered" NavigationUIVisibility="Hidden"></Frame>
-        <Button Content="Back" Name="BtnBack" HorizontalAlignment="Right"  Click="BtnBack_Click"></Button>
+        <Button Content="Назад" Name="BtnBack" HorizontalAlignment="Right"  Click="BtnBack_Click"></Button>
     </Grid>
 </Window>

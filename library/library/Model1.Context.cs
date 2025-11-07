@@ -21,8 +21,7 @@
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
-            // УБРАТЬ эту строку - она конфликтует с Code First подходом
-            // throw new UnintentionalCodeFirstException();
+
 
             // Конфигурация для составного ключа
             modelBuilder.Entity<BookAuthors>()

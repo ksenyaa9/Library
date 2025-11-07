@@ -98,8 +98,17 @@ namespace library
             string searchText = TBoxSearch.Text?.ToLower() ?? "";
             if (!string.IsNullOrWhiteSpace(searchText))
             {
-                currentClient = currentClient.Where(p => p.title.ToLower().Contains(searchText)).ToList();
-                
+                currentClient = currentClient.Where(p =>
+                    // Поиск по названию книги (регистронезависимый)
+                    (p.title != null && p.title.ToLower().Contains(searchText)) ||
+
+                    // Поиск по авторам
+                    (p.Authors != null && p.Authors.Any(a =>
+                        (a.last_name != null && a.last_name.ToLower().Contains(searchText)) ||
+                        (a.first_name != null && a.first_name.ToLower().Contains(searchText)) ||
+                        (a.patronymic != null && a.patronymic.ToLower().Contains(searchText))
+                    ))
+                ).ToList();
             }
 
             // Фильтрация по издательству
@@ -301,28 +310,43 @@ namespace library
 
             try
             {
-                // Используем новый контекст для проверки и удаления
+                // Проверка года издания - нельзя удалять книги 2025 года и новее
+                if (currentBook.publish_year >= 2025)
+                {
+                    MessageBox.Show($"Невозможно удалить книгу, изданную в {currentBook.publish_year} году или позже. " +
+                                   "Удаление разрешено только для книг, изданных до 2025 года.",
+                                   "Ограничение на удаление",
+                                   MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                // Используем новый контекст для проверки активных выдач
                 using (var checkContext = new Gerasimova_BDlibrariesEntities())
                 {
-                    // Проверка активных выдач
+                    // Проверка активных выдач (книги, которые еще не возвращены)
                     var activeLoans = checkContext.BookLoans
                         .Where(bl => bl.book_id == currentBook.id_literature
-                                && bl.return_date >= DateTime.Now)
+                                && bl.return_date > DateTime.Now)
                         .ToList();
 
                     if (activeLoans.Any())
                     {
-                        var readers = activeLoans.Select(al => al.Readers.last_name + " " + al.Readers.first_name).Distinct();
+                        var readers = activeLoans
+                            .Select(al => $"{al.Readers.last_name} {al.Readers.first_name}")
+                            .Distinct()
+                            .ToList();
                         var readerList = string.Join(", ", readers);
 
+                        var maxReturnDate = activeLoans.Max(al => al.return_date);
+
                         MessageBox.Show($"Невозможно удалить книгу, так как она сейчас выдана читателю(ям): {readerList}. " +
-                                       $"Ожидаемая дата возврата: {activeLoans.Max(al => al.return_date):dd.MM.yyyy}");
+                                       $"Ожидаемая дата возврата: {maxReturnDate:dd.MM.yyyy}");
                         return;
                     }
                 }
 
-                if (MessageBox.Show("Вы точно хотите выполнить удаление?", "Внимание!",
-                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                if (MessageBox.Show("Вы точно хотите выполнить удаление? Это также удалит всю историю выдач этой книги.", "Внимание!",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 {
                     return;
                 }
@@ -330,12 +354,17 @@ namespace library
                 // Используем новый контекст для удаления через SQL
                 using (var deleteContext = new Gerasimova_BDlibrariesEntities())
                 {
-                    // Сначала удаляем связи с авторами
+                    // ВАЖНО: Сначала удаляем ВСЕ записи о выдаче этой книги
+                    deleteContext.Database.ExecuteSqlCommand(
+                        "DELETE FROM BookLoans WHERE book_id = {0}",
+                        currentBook.id_literature);
+
+                    // Затем удаляем связи с авторами
                     deleteContext.Database.ExecuteSqlCommand(
                         "DELETE FROM BookAuthors WHERE book_id = {0}",
                         currentBook.id_literature);
 
-                    // Затем удаляем книгу
+                    // И только потом удаляем саму книгу
                     deleteContext.Database.ExecuteSqlCommand(
                         "DELETE FROM Literature WHERE id_literature = {0}",
                         currentBook.id_literature);
@@ -347,10 +376,17 @@ namespace library
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Ошибка при удаления: {ex.Message}\n\nInner: {ex.InnerException?.Message}");
+                // Более детальный анализ ошибки
+                string errorMessage = $"Ошибка при удалении: {ex.Message}";
+
+                if (ex.InnerException != null)
+                {
+                    errorMessage += $"\n\nInner: {ex.InnerException.Message}";
+                }
+
+                MessageBox.Show(errorMessage);
             }
         }
-
 
 
         private void LeftDirButton_Click(object sender, RoutedEventArgs e)

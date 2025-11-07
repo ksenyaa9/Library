@@ -4,8 +4,8 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2008/10/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="18557e1e2f26435dbacaf4023d664a82" Name="Diagram1">
-        <EntityTypeShape EntityType="Gerasimova_BDlibrariesModel.Authors" Width="1.5" PointX="1.5" PointY="5.375" IsExpanded="true" />
+      <Diagram DiagramId="85a9d0614f244ed6855efc7a4f102c3c" Name="Diagram1">
+        <EntityTypeShape EntityType="Gerasimova_BDlibrariesModel.Authors" Width="1.5" PointX="3" PointY="5.75" IsExpanded="true" />
         <EntityTypeShape EntityType="Gerasimova_BDlibrariesModel.BookLoans" Width="1.5" PointX="7.5" PointY="1.25" IsExpanded="true" />
         <EntityTypeShape EntityType="Gerasimova_BDlibrariesModel.Categories" Width="1.5" PointX="3" PointY="8.75" IsExpanded="true" />
         <EntityTypeShape EntityType="Gerasimova_BDlibrariesModel.Libraries" Width="1.5" PointX="0.75" PointY="1.875" IsExpanded="true" />

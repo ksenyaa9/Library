@@ -11,7 +11,7 @@
           </Key>
           <Property Name="id_author" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
           <Property Name="first_name" Type="nvarchar" MaxLength="255" Nullable="false" />
-          <Property Name="last_name" Type="nvarchar" MaxLength="255" />
+          <Property Name="last_name" Type="nvarchar" MaxLength="255" Nullable="false" />
           <Property Name="patronymic" Type="nvarchar" MaxLength="255" />
           <Property Name="birth" Type="date" />
         </EntityType>
@@ -252,7 +252,7 @@
           </Key>
           <Property Name="id_author" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
           <Property Name="first_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
-          <Property Name="last_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <Property Name="last_name" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
           <Property Name="patronymic" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
           <Property Name="birth" Type="DateTime" Precision="0" />
           <NavigationProperty Name="Literature" Relationship="Self.BookAuthors" FromRole="Authors" ToRole="Literature" />

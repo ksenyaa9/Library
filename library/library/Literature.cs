@@ -11,7 +11,7 @@ namespace library
 {
     using System;
     using System.Collections.Generic;
-
+    
     public partial class Literature
     {
         public Literature()
@@ -19,7 +19,7 @@ namespace library
             this.BookLoans = new HashSet<BookLoans>();
             this.Authors = new HashSet<Authors>();
         }
-
+    
         public int id_literature { get; set; }
         public string title { get; set; }
         public int category { get; set; }
@@ -29,7 +29,7 @@ namespace library
         public int hall_id { get; set; }
         public int count_copies { get; set; }
         public string image { get; set; }
-
+    
         public virtual ICollection<BookLoans> BookLoans { get; set; }
         public virtual Categories Categories { get; set; }
         public virtual Publishers Publishers { get; set; }
