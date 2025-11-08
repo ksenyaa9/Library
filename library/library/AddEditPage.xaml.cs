@@ -1,14 +1,15 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Data.Entity;
-using System.IO;
-using Microsoft.Win32;
 using System.Windows.Media.Imaging;
 
 namespace library
@@ -31,18 +32,14 @@ namespace library
             else
             {
                 Title = "Добавление новой книги";
-                // Значения по умолчанию
                 _currentBook.publish_year = DateTime.Now.Year;
                 _currentBook.count_copies = 1;
                 _currentBook.pages = 100;
-                // Очищаем путь к изображению для новой книги
                 _currentBook.image = null;
             }
 
             LoadComboBoxData();
             DataContext = _currentBook;
-
-            // Загружаем изображение при инициализации
             UpdateImageSource();
         }
 
@@ -77,7 +74,6 @@ namespace library
                     .ToList();
                 HallComboBox.ItemsSource = halls;
 
-                // Если редактирование - загружаем выбранных авторов
                 if (_isEdit)
                 {
                     LoadSelectedAuthors(context);
@@ -124,100 +120,125 @@ namespace library
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
-{
-    StringBuilder errors = new StringBuilder();
-
-    // Валидация (остается без изменений)
-    if (string.IsNullOrWhiteSpace(_currentBook.title))
-        errors.AppendLine("Укажите название книги");
-
-    if (AuthorsListBox.SelectedItems.Count == 0)
-        errors.AppendLine("Выберите хотя бы одного автора");
-
-    if (_currentBook.category <= 0)
-        errors.AppendLine("Выберите жанр");
-
-    if (_currentBook.publisher <= 0)
-        errors.AppendLine("Выберите издательство");
-
-    if (_currentBook.publish_year < 1000 || _currentBook.publish_year > DateTime.Now.Year)
-        errors.AppendLine($"Год издания должен быть между 1000 и {DateTime.Now.Year}");
-
-    if (_currentBook.pages <= 0 || _currentBook.pages > 10000)
-        errors.AppendLine("Количество страниц должно быть от 1 до 10000");
-
-    if (_currentBook.count_copies < 0 || _currentBook.count_copies > 1000)
-        errors.AppendLine("Количество копий должно быть от 0 до 1000");
-
-    if (_currentBook.hall_id <= 0)
-        errors.AppendLine("Выберите читальный зал");
-
-    if (errors.Length > 0)
-    {
-        MessageBox.Show(errors.ToString(), "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-        return;
-    }
-
-    try
-    {
-        var context = Gerasimova_BDlibrariesEntities.GetContext();
-
-        if (!_isEdit)
         {
-            context.Literature.Add(_currentBook);
-            context.SaveChanges();
-        }
-        else
-        {
-            context.SaveChanges();
-        }
+            StringBuilder errors = new StringBuilder();
 
-        // Сохраняем авторов через SQL
-        SaveBookAuthorsWithSQL(context);
+            if (string.IsNullOrWhiteSpace(_currentBook.title))
+                errors.AppendLine("Укажите название книги");
 
-        MessageBox.Show("Книга успешно сохранена", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (AuthorsListBox.SelectedItems.Count == 0)
+                errors.AppendLine("Выберите хотя бы одного автора");
 
-        // Используем новый метод навигации вместо прямого перехода
-        if (Manager.MainFrame != null)
-        {
-            // Очищаем историю навигации
-            while (Manager.MainFrame.CanGoBack)
+            if (_currentBook.category <= 0)
+                errors.AppendLine("Выберите жанр");
+
+            if (_currentBook.publisher <= 0)
+                errors.AppendLine("Выберите издательство");
+
+            if (_currentBook.publish_year < 1000 || _currentBook.publish_year > DateTime.Now.Year)
+                errors.AppendLine($"Год издания должен быть между 1000 и {DateTime.Now.Year}");
+
+            if (_currentBook.pages <= 0 || _currentBook.pages > 10000)
+                errors.AppendLine("Количество страниц должно быть от 1 до 10000");
+
+            if (_currentBook.count_copies < 0 || _currentBook.count_copies > 1000)
+                errors.AppendLine("Количество копий должно быть от 0 до 1000");
+
+            if (_currentBook.hall_id <= 0)
+                errors.AppendLine("Выберите читальный зал");
+
+            if (errors.Length > 0)
             {
-                Manager.MainFrame.RemoveBackEntry();
+                MessageBox.Show(errors.ToString(), "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
             }
-            
-            // Переходим на BookPage без добавления в историю
-            Manager.MainFrame.Navigate(new BookPage());
-            
-            // Скрываем кнопку Back
-            if (Window.GetWindow(this) is MainWindow mainWindow)
+
+            try
             {
-                mainWindow.UpdateBackButtonVisibility();
+                var context = Gerasimova_BDlibrariesEntities.GetContext();
+
+                if (!_isEdit)
+                {
+                    context.Literature.Add(_currentBook);
+                    SaveBookAuthorsEF(context, _currentBook);
+                    context.SaveChanges();
+                }
+                else
+                {
+                   
+                    SaveBookAuthorsEF(context, _currentBook);
+                    context.Entry(_currentBook).State = EntityState.Modified;
+                    context.SaveChanges();
+                }
+
+                MessageBox.Show("Книга успешно сохранена", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                // Навигация
+                if (Manager.MainFrame != null)
+                {
+                    while (Manager.MainFrame.CanGoBack)
+                    {
+                        Manager.MainFrame.RemoveBackEntry();
+                    }
+
+                    Manager.MainFrame.Navigate(new BookPage());
+
+                    if (Window.GetWindow(this) is MainWindow mainWindow)
+                    {
+                        mainWindow.UpdateBackButtonVisibility();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка сохранения: {ex.Message}\n\nInner: {ex.InnerException?.Message}", "Ошибка",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
-    }
-    catch (Exception ex)
-    {
-        MessageBox.Show($"Ошибка сохранения: {ex.Message}\n\nInner: {ex.InnerException?.Message}", "Ошибка",
-            MessageBoxButton.OK, MessageBoxImage.Error);
-    }
-}
 
-        private void SaveBookAuthorsWithSQL(Gerasimova_BDlibrariesEntities context)
+        private void SaveBookAuthorsEF(Gerasimova_BDlibrariesEntities context, Literature book)
         {
             try
             {
-                // Удаляем старые связи
-                context.Database.ExecuteSqlCommand(
-                    "DELETE FROM BookAuthors WHERE book_id = {0}",
-                    _currentBook.id_literature);
+                // Загружаем книгу с текущими авторами из базы данных
+                var bookInDb = context.Literature
+                    .Include(l => l.Authors)
+                    .FirstOrDefault(l => l.id_literature == book.id_literature);
 
-                // Добавляем новые связи
-                foreach (Authors author in AuthorsListBox.SelectedItems)
+                if (bookInDb != null)
                 {
-                    context.Database.ExecuteSqlCommand(
-                        "INSERT INTO BookAuthors (book_id, author_id) VALUES ({0}, {1})",
-                        _currentBook.id_literature, author.id_author);
+                    bookInDb.Authors.Clear();
+
+                    // Добавляем новых авторов
+                    foreach (Authors author in AuthorsListBox.SelectedItems)
+                    {
+                        var authorInDb = context.Authors.Find(author.id_author);
+                        if (authorInDb != null)
+                        {
+                            bookInDb.Authors.Add(authorInDb);
+                        }
+                    }
+
+                    bookInDb.title = book.title;
+                    bookInDb.category = book.category;
+                    bookInDb.publisher = book.publisher;
+                    bookInDb.publish_year = book.publish_year;
+                    bookInDb.pages = book.pages;
+                    bookInDb.hall_id = book.hall_id;
+                    bookInDb.count_copies = book.count_copies;
+                    bookInDb.image = book.image;
+                }
+                else
+                {
+                    // Для новой книги
+                    foreach (Authors author in AuthorsListBox.SelectedItems)
+                    {
+                        var authorInDb = context.Authors.Find(author.id_author);
+                        if (authorInDb != null)
+                        {
+                            book.Authors.Add(authorInDb);
+                        }
+                    }
                 }
             }
             catch (Exception ex)
@@ -234,34 +255,22 @@ namespace library
 
             if (myOpenFileDialog.ShowDialog() == true)
             {
-                // Получаем полный путь к выбранному файлу
+      
                 string fullPath = myOpenFileDialog.FileName;
-
-                // Получаем имя файла
                 string fileName = System.IO.Path.GetFileName(fullPath);
-
-                // Определяем путь для сохранения в папке проекта
                 string projectDirectory = AppDomain.CurrentDomain.BaseDirectory;
                 string imagesDirectory = System.IO.Path.Combine(projectDirectory, "BookImages");
-
-                // Создаем директорию, если она не существует
                 if (!Directory.Exists(imagesDirectory))
                 {
                     Directory.CreateDirectory(imagesDirectory);
                 }
 
-                // Формируем полный путь для копии изображения
                 string destinationPath = System.IO.Path.Combine(imagesDirectory, fileName);
 
                 try
                 {
-                    // Копируем файл в папку проекта
                     File.Copy(fullPath, destinationPath, true);
-
-                    // Сохраняем относительный путь
                     _currentBook.image = System.IO.Path.Combine("BookImages", fileName);
-
-                    // Обновляем изображение в интерфейсе
                     UpdateImageSource();
                 }
                 catch (Exception ex)
@@ -278,8 +287,7 @@ namespace library
             if (!string.IsNullOrEmpty(_currentBook.image))
             {
                 string imagePath = _currentBook.image;
-
-                // Если путь относительный, делаем его абсолютным
+                                // Если путь относительный, делаем его абсолютным
                 if (!System.IO.Path.IsPathRooted(imagePath))
                 {
                     imagePath = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, imagePath);
@@ -299,7 +307,6 @@ namespace library
                 }
             }
 
-            // Устанавливаем изображение по умолчанию
             SetDefaultImage();
         }
 
@@ -315,7 +322,6 @@ namespace library
 
                 if (authorWindow.ShowDialog() == true)
                 {
-                    // Автор успешно добавлен, обновляем список авторов
                     RefreshAuthorsList();
 
                     // Автоматически выбираем нового автора
@@ -343,11 +349,7 @@ namespace library
         private void RefreshAuthorsList()
         {
             var context = Gerasimova_BDlibrariesEntities.GetContext();
-
-            // Сохраняем текущие выбранные авторы
             var selectedAuthors = AuthorsListBox.SelectedItems.Cast<Authors>().ToList();
-
-            // Перезагружаем список авторов
             var authors = context.Authors
                 .OrderBy(a => a.last_name)
                 .ThenBy(a => a.first_name)
@@ -366,9 +368,6 @@ namespace library
             }
         }
 
-
-
-        // Метод для установки изображения по умолчанию
         private void SetDefaultImage()
         {
             string defaultImagePath = @"C:\Users\kseni\Desktop\куросвая\book\picture.png";

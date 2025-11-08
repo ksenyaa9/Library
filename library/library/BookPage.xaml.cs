@@ -32,10 +32,9 @@ namespace library
         {
             InitializeComponent();
 
-            // Загружаем данные с явным включением авторов
             var currentServices = Gerasimova_BDlibrariesEntities.GetContext()
                 .Literature
-                .Include(l => l.Authors)           // Включаем авторов
+                .Include(l => l.Authors)          
                 .Include(l => l.Publishers)
                 .Include(l => l.Categories)
                 .ToList();
@@ -43,14 +42,12 @@ namespace library
             ServiceListView.ItemsSource = currentServices;
             TableList = currentServices;
 
-            // Загружаем список издательств
             LoadPublishers();
 
             ComboType.SelectedIndex = 0;
             UpdateServices();
         }
 
-        // Загрузка издательств в ComboBox
         private void LoadPublishers()
         {
             var publishers = Gerasimova_BDlibrariesEntities.GetContext()
@@ -58,7 +55,6 @@ namespace library
                 .OrderBy(p => p.publisher_name)
                 .ToList();
 
-            // Добавляем элемент "Все" в начало
             publishers.Insert(0, new Publishers
             {
                 id_publisher = 0,
@@ -76,7 +72,7 @@ namespace library
             var context = Gerasimova_BDlibrariesEntities.GetContext();
 
             var currentClient = context.Literature
-                .Include(l => l.Authors) // Используем существующее свойство Authors
+                .Include(l => l.Authors) 
                 .Include(l => l.Publishers)
                 .Include(l => l.Categories)
                 .ToList();
@@ -94,12 +90,10 @@ namespace library
                 }
             }
 
-            // Остальной код фильтрации и сортировки...
             string searchText = TBoxSearch.Text?.ToLower() ?? "";
             if (!string.IsNullOrWhiteSpace(searchText))
             {
                 currentClient = currentClient.Where(p =>
-                    // Поиск по названию книги (регистронезависимый)
                     (p.title != null && p.title.ToLower().Contains(searchText)) ||
 
                     // Поиск по авторам
@@ -128,10 +122,16 @@ namespace library
                 case 1: // по названию от а до я
                     currentClient = currentClient.OrderBy(p => p.title).ToList();
                     break;
-                case 2: // по фамилии от а до я
+                case 2: // по названию от я до а
+                    currentClient = currentClient.OrderByDescending(p => p.title).ToList();
+                    break;
+                case 3: // по фамилии от а до я
                     currentClient = currentClient.OrderBy(p => GetFirstAuthorLastName(p)).ToList();
                     break;
-                case 3: // по количеству страниц
+                case 4: // по фамилии от я до а
+                    currentClient = currentClient.OrderByDescending(p => GetFirstAuthorLastName(p)).ToList();
+                    break;
+                case 5: // по количеству страниц
                     currentClient = currentClient.OrderBy(p => p.pages).ToList();
                     break;
             }
@@ -142,8 +142,6 @@ namespace library
             ChagePage(0, 0);
         }
 
-        // Обновленный метод для получения фамилии первого автора
-        // Метод для получения фамилии первого автора
         private string GetFirstAuthorLastName(Literature literature)
         {
             if (literature.Authors != null && literature.Authors.Any())
@@ -264,10 +262,6 @@ namespace library
 
         }
 
-
-
-
-        
         private void AddButton_Click(object sender, RoutedEventArgs e)
         {
             Manager.MainFrame.Navigate(new AddEditPage(null));
@@ -297,7 +291,6 @@ namespace library
             }
         }
 
-
         private void DeleteButton_Click(object sender, RoutedEventArgs e)
         {
             var currentBook = (sender as Button).DataContext as Literature;
@@ -310,17 +303,6 @@ namespace library
 
             try
             {
-                // Проверка года издания - нельзя удалять книги 2025 года и новее
-                if (currentBook.publish_year >= 2025)
-                {
-                    MessageBox.Show($"Невозможно удалить книгу, изданную в {currentBook.publish_year} году или позже. " +
-                                   "Удаление разрешено только для книг, изданных до 2025 года.",
-                                   "Ограничение на удаление",
-                                   MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                // Используем новый контекст для проверки активных выдач
                 using (var checkContext = new Gerasimova_BDlibrariesEntities())
                 {
                     // Проверка активных выдач (книги, которые еще не возвращены)
@@ -354,17 +336,14 @@ namespace library
                 // Используем новый контекст для удаления через SQL
                 using (var deleteContext = new Gerasimova_BDlibrariesEntities())
                 {
-                    // ВАЖНО: Сначала удаляем ВСЕ записи о выдаче этой книги
                     deleteContext.Database.ExecuteSqlCommand(
                         "DELETE FROM BookLoans WHERE book_id = {0}",
                         currentBook.id_literature);
 
-                    // Затем удаляем связи с авторами
                     deleteContext.Database.ExecuteSqlCommand(
                         "DELETE FROM BookAuthors WHERE book_id = {0}",
                         currentBook.id_literature);
 
-                    // И только потом удаляем саму книгу
                     deleteContext.Database.ExecuteSqlCommand(
                         "DELETE FROM Literature WHERE id_literature = {0}",
                         currentBook.id_literature);
@@ -376,7 +355,6 @@ namespace library
             }
             catch (Exception ex)
             {
-                // Более детальный анализ ошибки
                 string errorMessage = $"Ошибка при удалении: {ex.Message}";
 
                 if (ex.InnerException != null)
@@ -387,6 +365,7 @@ namespace library
                 MessageBox.Show(errorMessage);
             }
         }
+        
 
 
         private void LeftDirButton_Click(object sender, RoutedEventArgs e)

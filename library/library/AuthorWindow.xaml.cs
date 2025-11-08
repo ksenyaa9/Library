@@ -14,9 +14,7 @@ using System.Windows.Shapes;
 
 namespace library
 {
-    /// <summary>
-    /// Логика взаимодействия для AuthorWindow.xaml
-    /// </summary>
+
     public partial class AuthorWindow : Window
     {
         public Authors NewAuthor { get; private set; }
@@ -26,11 +24,24 @@ namespace library
             InitializeComponent();
             NewAuthor = new Authors();
             BirthDatePicker.SelectedDate = DateTime.Now.AddYears(-30); // значение по умолчанию
+
+            // Подписываемся на события PreviewTextInput для всех текстовых полей ФИО
+            LastNameTextBox.PreviewTextInput += TextBox_PreviewTextInput;
+            FirstNameTextBox.PreviewTextInput += TextBox_PreviewTextInput;
+            PatronymicTextBox.PreviewTextInput += TextBox_PreviewTextInput;
+        }
+
+        private void TextBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            if (e.Text.Any(char.IsDigit))
+            {
+                e.Handled = true; 
+            }
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e)
         {
-            // Валидация
+            
             if (string.IsNullOrWhiteSpace(LastNameTextBox.Text))
             {
                 MessageBox.Show("Введите фамилию автора", "Ошибка",
@@ -54,7 +65,6 @@ namespace library
                                       null : PatronymicTextBox.Text.Trim();
                 NewAuthor.birth = BirthDatePicker.SelectedDate;
 
-                // Сохраняем в базу данных
                 var context = Gerasimova_BDlibrariesEntities.GetContext();
                 context.Authors.Add(NewAuthor);
                 context.SaveChanges();

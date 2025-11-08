@@ -33,7 +33,9 @@
                 <ComboBox Name="ComboType" SelectionChanged="ComboType_SelectionChanged" FontSize="17" Width="250">
                     <TextBlock>нет</TextBlock>
                     <TextBlock> по названию от а до я</TextBlock>
+                    <TextBlock> по названию от я до а</TextBlock>
                     <TextBlock> по фамилии от а до я</TextBlock>
+                    <TextBlock> по фамилии от я до а</TextBlock>
                     <TextBlock> по количеству страниц</TextBlock>
                 </ComboBox>
             </StackPanel>
